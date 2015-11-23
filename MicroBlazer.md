@@ -53,6 +53,26 @@ Explore as possíveis configurações
 Após essa etapa, compile o projeto e gere o bitsteam !
 
 ```vhdl
+----------------------------------------------------------------------------------
+-- Company: 
+-- Engineer: 
+-- 
+-- Create Date: 23.11.2015 20:26:25
+-- Design Name: 
+-- Module Name: toplevel - Behavioral
+-- Project Name: 
+-- Target Devices: 
+-- Tool Versions: 
+-- Description: 
+-- 
+-- Dependencies: 
+-- 
+-- Revision:
+-- Revision 0.01 - File Created
+-- Additional Comments:
+-- 
+----------------------------------------------------------------------------------
+
 
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
@@ -67,43 +87,34 @@ use IEEE.STD_LOGIC_1164.ALL;
 --use UNISIM.VComponents.all;
 
 entity toplevel is
-  Port ( 
-            clk         : in std_logic;  -- clock 100 Mhz (pino)
-            btnCpuReset : in std_logic;  -- rst em 0 (pino)
-            
-            sw  : in  std_logic_vector(15 downto 0); -- chaves (pinos)
-            led : out std_logic_vector(15 downto 0)  -- LEDs   (pinos)
-  );
+    Port ( clk          : in STD_LOGIC;
+           btnCpuReset  : in STD_LOGIC;
+           sw           : in STD_LOGIC_VECTOR (15 downto 0);
+           led          : out STD_LOGIC_VECTOR (15 downto 0));
 end toplevel;
 
 architecture Behavioral of toplevel is
 
--- declarando componente do microprocessador
-component uc_GPIO_wrapper is
+component microblazer_wrapper is
   port (
-     clk_in1 : in STD_LOGIC;
-     gpio_led_tri_o : out STD_LOGIC_VECTOR ( 15 downto 0 );
-     gpio_sw_tri_i : in STD_LOGIC_VECTOR ( 15 downto 0 );
-     reset : in STD_LOGIC;
-     reset_rtl : in STD_LOGIC
+    clk_in1 : in STD_LOGIC;
+    gpio_led_tri_o : out STD_LOGIC_VECTOR ( 15 downto 0 );
+    gpio_sw_tri_i : in STD_LOGIC_VECTOR ( 15 downto 0 );
+    reset : in STD_LOGIC
   );
 end component;
-
-signal rst_interno : std_logic := '0';
+    signal rst_internal : std_logic := '1';
 
 begin
-
--- Rst interno é borda de subida, rst externo é borda de descida!
-rst_interno <= not btnCpuReset;
-
-u1 : uc_GPIO_wrapper 
+u1 : microblazer_wrapper
     port map(
-        clk_in1          => clk,
-        gpio_led_tri_o   => led,
-        gpio_sw_tri_i    => sw,
-        reset_rtl        => rst_interno,
-        reset            => rst_interno    
+        clk_in1         => clk,
+        gpio_led_tri_o  => led,
+        gpio_sw_tri_i   => sw,
+        reset           => rst_internal
     );
+
+rst_internal <= not btnCpuReset;
 
 end Behavioral;
 
